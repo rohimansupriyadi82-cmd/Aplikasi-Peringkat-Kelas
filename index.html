@@ -2729,7 +2729,7 @@ function impor(){
 function hasil(){
  if(!S.classes.length)return empty('Belum ada data peringkat.');
  const c=curCls(),st=[...c.studs];if(S.sort==='rank')st.sort((a,b)=>(a.rank??1e9)-(b.rank??1e9)||a.nama.localeCompare(b.nama));
- return `<div class="pn"><div class="ph">${ic('trophy','color:#f2b705')}Hasil Peringkat — Kelas ${esc(c.name)}<span class="rt"><button class="bt gd" style="padding:6px 18px;font-size:14px" data-act="export">Unduh Excel (berumus)</button></span></div>
+ return `<div class="pn"><div class="ph">${ic('trophy','color:#f2b705')}Hasil Peringkat — Kelas ${esc(c.name)}<span class="rt"><button class="bt gd" style="padding:6px 18px;font-size:14px" data-act="export" data-scope="cur">Unduh Excel Kelas ${esc(c.name)}</button><button class="bt gd" style="padding:6px 18px;font-size:14px;margin-left:8px" data-act="export" data-scope="all">Unduh Semua Kelas</button></span></div>
  <div class="pad"><div class="tabs">${S.classes.map(x=>`<button class="tab ${x.name===c.name?'on':''}" data-act="tab" data-k="${esc(x.name)}">${esc(x.name)}</button>`).join('')}<span style="flex:1"></span>
  <select data-sort style="font-size:14px"><option value="rank"${S.sort==='rank'?' selected':''}>Urut: Peringkat</option><option value="no"${S.sort==='no'?' selected':''}>Urut: Nomor absen</option></select></div>
  <p class="mut" style="margin-top:0">${c.studs.length} siswa · baris kuning = peringkat 1 s.d. ${topN()} · metode: ${['','jumlah nilai tertinggi','rata-rata nilai','nilai akhir (rata-rata 2 desimal)'][S.m]}.</p>
@@ -2774,12 +2774,12 @@ document.addEventListener('click',async e=>{
  else if(k==='cfall'){S.cf.off.clear();render()}
  else if(k==='cfnone'){certList().forEach(x=>S.cf.off.add(x.k));render()}
  else if(k==='cfview'){S.cf.pv=a.dataset.k;certRefresh();$('#cpv').scrollIntoView({behavior:'smooth',block:'center'})}
- else if(k==='print'){await sigReady();certRefresh();if(!$('#pa').children.length)return toast('Pilih minimal satu siswa untuk dicetak.',1);printGuard()&&(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>print())}
+ else if(k==='print'){await sigReady();certRefresh();if(!$('#pa').children.length)return toast('Pilih minimal satu siswa untuk dicetak.',1);if(printGuard()){const ot=document.title,sl=certList().filter(x=>!S.cf.off.has(x.k));document.title='Sertifikat_Peringkat_'+clsLabel(sl);const rs=()=>{document.title=ot;removeEventListener('afterprint',rs)};addEventListener('afterprint',rs);(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>print())}}
  else if(k==='export'){
   if(!S.classes.length)return toast('Belum ada data untuk diunduh.',1);
   const b=a,t=b.textContent;b.disabled=true;b.textContent='Membuat file…';
-  try{const buf=await buildWorkbook(S.classes,S.N,S.tb,S.m).xlsx.writeBuffer();
-   const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));l.download='Peringkat_Kelas.xlsx';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000);
+  try{const cur=b.dataset.scope==='cur'?[curCls()]:S.classes,buf=await buildWorkbook(cur,S.N,S.tb,S.m).xlsx.writeBuffer();
+   const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));l.download='Leger_Peringkat_'+clsLabel(cur)+'.xlsx';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000);
   }catch(x){toast('Gagal membuat Excel: '+x.message,1)}
   b.disabled=false;b.textContent=t;
  }
@@ -3094,10 +3094,13 @@ async function pdfCerts(btn){await sigReady();certRefresh();const sel=certList()
  try{if(document.fonts)await document.fonts.ready;const jp=[];
   for(let i=0;i<sel.length;i++){btn.textContent=`Membuat PDF ${i+1}/${sel.length}…`;host.innerHTML=certHTML(sel[i]);await new Promise(r=>setTimeout(r,60));
    const cv=await html2canvas(host.firstElementChild,{scale:1.6,backgroundColor:'#ffffff',logging:false}),d=cv.toDataURL('image/jpeg',.88),bin=atob(d.split(',')[1]),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);jp.push({b:u,w:cv.width,h:cv.height})}
-  const blob=await makePDF(jp,certK()),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Sertifikat_Peringkat.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000);toast(`✓ PDF berisi ${sel.length} sertifikat berhasil dibuat`);
+  const blob=await makePDF(jp,certK()),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Sertifikat_Peringkat_'+clsLabel(sel)+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000);toast(`✓ PDF berisi ${sel.length} sertifikat berhasil dibuat`);
  }catch(e){toast('Gagal membuat PDF: '+e.message,1)}
  host.remove();btn.disabled=false;btn.innerHTML=t}
 /* ---- unduh PNG & logo watermark ---- */
+const fnSafe=t=>String(t||'').normalize('NFKD').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+/* label kelas otomatis untuk nama file: kelas yang dipilih di menu, atau "Semua_Kelas" bila lebih dari satu */
+const clsLabel=list=>{const n=[...new Set(list.map(x=>x.c?x.c.name:x.name))];if(n.length===1){const t=fnSafe(n[0]);return /^kelas/i.test(t)?t:'Kelas_'+t}return n.length?'Semua_Kelas':'Kelas'};
 function dlBlob(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
 const pngName=x=>('Sertifikat_'+x.c.name+'_Peringkat'+x.s.rank+'_'+x.s.nama).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,90)+'.png';
 function makeZip(fs){const enc=new TextEncoder(),parts=[],cen=[],T=new Uint32Array(256);let off=0;
@@ -3119,7 +3122,7 @@ async function pngCerts(btn,all){await sigReady();certRefresh();const sel=certLi
    const cv=await html2canvas(host.firstElementChild,{scale:3,backgroundColor:'#ffffff',logging:false}),b=await new Promise(r=>cv.toBlob(r,'image/png'));
    if(!z)dlBlob(b,pngName(list[i]));
    else{let n=pngName(list[i]);if(used[n]){n=n.replace(/\.png$/,'_'+(++used[n])+'.png')}else used[n]=1;fl.push({name:n,b:new Uint8Array(await b.arrayBuffer())})}}
-  if(z){btn.textContent='Menyusun ZIP…';dlBlob(makeZip(fl),'Sertifikat_PNG.zip')}
+  if(z){btn.textContent='Menyusun ZIP…';dlBlob(makeZip(fl),'Sertifikat_PNG_'+clsLabel(list)+'.zip')}
   toast(`✓ ${list.length} sertifikat PNG berhasil diunduh`);
  }catch(e){toast('Gagal membuat PNG: '+e.message,1)}
  host.remove();btn.disabled=false;btn.innerHTML=t}
