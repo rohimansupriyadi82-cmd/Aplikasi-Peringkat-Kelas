@@ -2798,11 +2798,19 @@ document.addEventListener('drop',e=>{const z=e.target.closest('[data-dz]');if(!z
 const MN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],p2=n=>String(n).padStart(2,'0');
 (function tick(){const d=new Date();$('#dt').textContent=`${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}`;$('#tm').textContent=`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;setTimeout(tick,1000)})();
 /* ===== Menu Cetak Sertifikat ===== */
-S.cf={upto:'auto',sekolah:'',tahun:'',tempat:'',tgl:'',kepsek:'',nip:'',wali:{},waliNip:{},npsn:'',alamat:'',cls:'*',off:new Set(),pv:null,design:1,motOn:true,motiv:'',logo:'',logoOp:12,logoSz:110,mar:0.3,sgOn:true,autoK:false,autoW:{},sg:{K:{sz:100,th:0,dx:0,dy:0,bg:true},W:{sz:100,th:0,dx:0,dy:0,bg:true},M:{sz:100,th:0,dx:0,dy:0,bg:true,op:90}}};
+S.cf={upto:'auto',sekolah:'',tahun:'',tempat:'',tgl:'',tglMode:'auto',tglFmt:'d',tglPer:false,tglC:{},kepsek:'',nip:'',wali:{},waliNip:{},npsn:'',alamat:'',cls:'*',off:new Set(),pv:null,design:1,motOn:true,motiv:'',logo:'',logoOp:12,logoSz:110,mar:0.3,sgOn:true,autoK:false,autoW:{},sg:{K:{sz:100,th:0,dx:0,dy:0,bg:true},W:{sz:100,th:0,dx:0,dy:0,bg:true},M:{sz:100,th:0,dx:0,dy:0,bg:true,op:90}}};
 S.im={K:null,M:null,W:{}};S.peg=[];
 let CN=0;
 const ROM=['','I','II','III'],ORD=['','Pertama','Kedua','Ketiga','Keempat','Kelima','Keenam','Ketujuh','Kedelapan','Kesembilan','Kesepuluh'];
 const fmtD=i=>{if(!i)return'';const[y,m,d]=i.split('-');return `${+d} ${MN[+m-1]} ${y}`};
+/* ---- pengaturan tanggal cetak sertifikat ---- */
+const HRN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const isoD=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,todayISO=()=>isoD(new Date());
+const fmtDF=(i,fm)=>{if(!i)return'';const[y,m,d]=i.split('-').map(Number),w=new Date(y,m-1,d).getDay();
+ return fm==='n'?`${p2(d)}-${p2(m)}-${y}`:fm==='s'?`${p2(d)}/${p2(m)}/${y}`:fm==='h'?`${HRN[w]}, ${d} ${MN[m-1]} ${y}`:`${d} ${MN[m-1]} ${y}`};
+/* tanggal yang dicetak: tanggal khusus kelas > tanggal manual > hari ini (otomatis saat dicetak) */
+const certDate=c=>{const f=S.cf;return(f.tglPer&&c&&f.tglC&&f.tglC[c.name])||(f.tglMode==='manual'&&f.tgl)||todayISO()};
+const tglText=c=>((S.cf.tempat?S.cf.tempat.trim()+', ':'')+fmtDF(certDate(c),S.cf.tglFmt));
 const cfLim=()=>S.cf.upto==='auto'?S.N:+S.cf.upto;
 const certList=()=>{const o=[];S.classes.forEach(c=>{if(S.cf.cls!=='*'&&c.name!==S.cf.cls)return;c.studs.filter(s=>s.rank&&s.rank<=cfLim()).sort((a,b)=>a.rank-b.rank||a.nama.localeCompare(b.nama)).forEach(s=>o.push({c,s,k:c.name+'#'+s.nama+'#'+s.nis}))});return o};
 const starP=(n,r1,r2)=>{let p='';for(let i=0;i<n*2;i++){const a=Math.PI*i/n,r=i%2?r2:r1;p+=(i?'L':'M')+(Math.sin(a)*r).toFixed(2)+' '+(-Math.cos(a)*r).toFixed(2)}return p+'z'};
@@ -2835,7 +2843,7 @@ function certHTML({c,s}){
  const fs=nm.length>40?20:nm.length>32?23:nm.length>24?28:34,wl=f.wali[c.name]||'',wn=f.waliNip[c.name]||'';
  const judul=top?`JUARA ${ROM[r]}`:`PERINGKAT ${r}`,sub=`Peringkat ${r<=10?ORD[r]:'ke-'+r} · Kelas ${c.name}`;
  const sr=serial(c,s),qr=qrSVG([sr,nm,c.name,'P'+r,f2(s.avg)].join('|'));
- const tgl=(f.tempat?esc(f.tempat)+', ':'')+fmtD(f.tgl),mg=r===2?id+'s':r===3?id+'b':id;
+ const tgl=esc(tglText(c)),mg=r===2?id+'s':r===3?id+'b':id;
  const sign=(t,n,p,im='')=>`<div class="sg"><div>${t}</div><div class="sp">${im}</div><b>${n?esc(n):'&nbsp;'}</b><div class="ln"></div><small>${p?'NIP. '+esc(p):'&nbsp;'}</small></div>`;
  const st=(a,b,c2)=>`<stop offset="0" stop-color="${a}"/><stop offset=".35" stop-color="${b}"/><stop offset=".55" stop-color="#fffbe8"/><stop offset=".8" stop-color="${b}"/><stop offset="1" stop-color="${c2}"/>`;
 const GD=`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6414"/><stop offset=".3" stop-color="#e9c66a"/><stop offset=".5" stop-color="#fff1b8"/><stop offset=".75" stop-color="#c99a2e"/><stop offset="1" stop-color="#7a5510"/></linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1">${st('#59646e','#aab4be','#6b7680')}</linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1">${st('#6b3a12','#c8773a','#7a4217')}</linearGradient>`;
@@ -2862,7 +2870,7 @@ function certPage(){
  if(f.cls!=='*'&&!S.classes.some(c=>c.name===f.cls))f.cls='*';
  const fld=(l,k,t='text',ph='')=>`<label class="fl">${l}<input class="in" type="${t}" data-cf="${k}" value="${esc(f[k])}" placeholder="${ph}"></label>`;
  const L=certList(),nSel=L.filter(x=>!f.off.has(x.k)).length,B='font-size:12.5px;color:var(--mut)';
- const TB=[['data','Data'],['pen',`Penerima (${nSel})`],['pej','Pejabat'],['ttd','TTD & Stempel'],['des','Desain']];
+ const TB=[['data','Data'],['pen',`Penerima (${nSel})`],['pej','Pejabat'],['tgl','Tanggal'],['ttd','TTD & Stempel'],['des','Desain']];
  if(!TB.some(t=>t[0]===S.ct))S.ct='data';
  const P={};
  P.data=`<div class="fg"><label class="fl" style="grid-column:1/-1">Nama Sekolah<input class="in" data-cf="sekolah" value="${esc(f.sekolah)}"></label>
@@ -2875,6 +2883,19 @@ function certPage(){
  P.pej=`<div class="fg">${fld('Nama Kepala Sekolah','kepsek')}${fld('NIP Kepala Sekolah','nip')}
  <p class="mut" style="grid-column:1/-1;margin:0">${pegHint()}</p>
  ${S.classes.map(c=>`<div class="fl" style="grid-column:1/-1">Wali Kelas ${esc(c.name)}<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><input class="in" data-cfw="${esc(c.name)}" placeholder="Nama wali kelas" value="${esc(f.wali[c.name]||'')}"><input class="in" data-cfwn="${esc(c.name)}" placeholder="NIP wali kelas" value="${esc(f.waliNip[c.name]||'')}"></div></div>`).join('')}</div>`;
+ P.tgl=(()=>{const man=f.tglMode==='manual',B2='font-size:12.5px;color:var(--mut)';
+ const fm=[['d','20 Desember 2026'],['h','Minggu, 20 Desember 2026'],['n','20-12-2026'],['s','20/12/2026']];
+ const t0=new Date(),eg=fmtDF(todayISO(),'d');
+ return `<div class="fg"><label class="fl" style="grid-column:1/-1">Penentuan tanggal<select class="in" data-tg="mode"><option value="auto"${man?'':' selected'}>Otomatis — memakai tanggal hari ini saat dicetak</option><option value="manual"${man?' selected':''}>Atur sendiri</option></select></label>
+ ${man?`<label class="fl">Tanggal cetak<input class="in" type="date" data-tg="date" value="${esc(f.tgl||todayISO())}"></label>
+ <div class="fl">Pilih cepat<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-ac="tgq" data-k="today">Hari Ini</button><button class="btn" data-ac="tgq" data-k="tomorrow">Besok</button><button class="btn" data-ac="tgq" data-k="monday">Senin Depan</button></div></div>`:`<p class="mut" style="grid-column:1/-1;margin:0">Tanggal selalu mengikuti hari ini (${eg}) setiap kali sertifikat dicetak, diunduh PDF, atau diunduh PNG. Pilih <b>Atur sendiri</b> bila ingin tanggal tertentu, misalnya tanggal pembagian rapor.</p>`}
+ <label class="fl">Tempat (opsional)<input class="in" data-tg="place" value="${esc(f.tempat)}" placeholder="mis. Bekasi"></label>
+ <label class="fl">Format tanggal<select class="in" data-tg="fmt">${fm.map(x=>`<option value="${x[0]}"${f.tglFmt===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label>
+ <label class="chk" style="grid-column:1/-1;margin:0"><input type="checkbox" data-tg="per"${f.tglPer?' checked':''}>Atur tanggal berbeda untuk tiap kelas</label>
+ ${f.tglPer?`<div style="grid-column:1/-1;display:grid;gap:8px;border:1px solid var(--bd);border-radius:12px;padding:10px 12px"><b style="${B2}">Tanggal per kelas (kosongkan = ikut tanggal umum)</b>
+ ${S.classes.map(c=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="min-width:70px">${esc(c.name)}</b><input class="in" type="date" data-tg="cls" data-c="${esc(c.name)}" value="${esc((f.tglC||{})[c.name]||'')}" style="max-width:190px"></div>`).join('')}
+ <div><button class="btn" data-ac="tgsame">Samakan Semua Kelas</button></div></div>`:''}
+ <div style="grid-column:1/-1;border:1px dashed #c99a2e;border-radius:12px;padding:10px 14px;background:#fffdf5"><span style="${B2}">Tampil di sertifikat:</span><div id="tgprev" style="font:700 17px 'Playfair Display',Georgia,serif;color:#06402c;margin-top:2px">${esc(tglText(null))}</div></div></div>`})();
  P.ttd=`<div class="fg">${sgPanel()}
  <div style="grid-column:1/-1;border-top:1px solid var(--bd);padding-top:10px;display:grid;gap:8px"><b style="${B}">TTD Wali Kelas per kelas</b>${S.classes.map(c=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="min-width:46px">${esc(c.name)}</b>${sgCtl('W','TTD',c.name)}</div>`).join('')}</div></div>`;
  P.des=`<div class="fg"><div style="grid-column:1/-1"><b style="${B}">Desain Sertifikat</b><div class="dsg">${Object.entries(TH).map(([k,t])=>`<button class="ds${+k===f.design?' on':''}" data-act="design" data-k="${k}"><i style="background:linear-gradient(135deg,${t.d} 0 42%,#e2b84d 42% 58%,${t.bg} 58%)"></i>${t.n}</button>`).join('')}</div></div>
@@ -2900,7 +2921,7 @@ function certRefresh(){
  $('#pa').innerHTML=sel.map(certHTML).join('');$('#pa').style.setProperty('--ps',certK());$('#ccount').textContent=sel.length;certFit();
 }
 document.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.cf&&t.tagName==='INPUT'){S.cf[t.dataset.cf]=t.value;certRefresh()}
+ if(t.dataset.cf&&t.tagName==='INPUT'){S.cf[t.dataset.cf]=t.value;if(t.dataset.cf==='tgl')S.cf.tglMode='manual';certRefresh()}
  else if(t.dataset.cfw!==undefined){S.cf.wali[t.dataset.cfw]=t.value;certRefresh()}
  else if(t.dataset.cfwn!==undefined){S.cf.waliNip[t.dataset.cfwn]=t.value;certRefresh()}});
 document.addEventListener('change',e=>{const t=e.target;
@@ -2927,7 +2948,7 @@ const clsF=()=>S.af==='*'?S.classes:S.classes.filter(c=>c.name===S.af);
 const clsSel=()=>`<select data-ak="af" style="font-size:14px"><option value="*">Semua Kelas</option>${S.classes.map(c=>`<option${S.af===c.name?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
 /* ---- penyimpanan ---- */
 const LSK='apk_v2';
-function save(){try{const f={...S.cf};['off','pv','tgl','cls'].forEach(k=>delete f[k]);localStorage.setItem(LSK,JSON.stringify({cf:f,N:S.N,m:S.m,tb:S.tb,kkm:S.kkm}))}catch(_){}
+function save(){try{const f={...S.cf};['off','pv','cls'].forEach(k=>delete f[k]);if(f.tglMode!=='manual')delete f.tgl;localStorage.setItem(LSK,JSON.stringify({cf:f,N:S.N,m:S.m,tb:S.tb,kkm:S.kkm}))}catch(_){}
  if(S.imD){S.imD=false;try{localStorage.setItem(LSK+'.im',JSON.stringify(S.im))}catch(_){toast('Penyimpanan browser penuh: tanda tangan/stempel tidak tersimpan permanen.',1)}}
  if(S.pegD){S.pegD=false;try{localStorage.setItem(LSK+'.peg',JSON.stringify(S.peg))}catch(_){}}}
 function load(){try{const d=JSON.parse(localStorage.getItem(LSK)||'null');if(!d)return;Object.assign(S.cf,d.cf||{});if(d.N)S.N=d.N;if(d.m)S.m=d.m;if(typeof d.tb==='boolean')S.tb=d.tb;if(d.kkm)S.kkm=d.kkm}catch(_){}}
@@ -3278,6 +3299,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-ac]'
  else if(k==='pegpick')$('#filepeg').click();else if(k==='pegtpl')await pegTemplate();
  else if(k==='pegclr'){if(S.peg.length&&!confirm('Hapus semua data pegawai?'))return;S.peg=[];S.pegD=true;render()}
  else if(k==='pegdel'){S.peg.splice(+a.dataset.i,1);S.pegD=true;render()}
+ else if(k==='tgq'){const d=new Date();if(a.dataset.k==='tomorrow')d.setDate(d.getDate()+1);else if(a.dataset.k==='monday')d.setDate(d.getDate()+((8-d.getDay())%7||7));S.cf.tgl=isoD(d);S.cf.tglMode='manual';render()}
+ else if(k==='tgsame'){S.cf.tglC={};render()}
  else if(k==='logopick')$('#logoin').click();else if(k==='logoclr'){S.cf.logo='';render()}
  else if(k==='resetset'){try{localStorage.removeItem(LSK);localStorage.removeItem(LSK+'.im');localStorage.removeItem(LSK+'.peg')}catch(_){}toast('Pengaturan tersimpan dihapus. Muat ulang halaman untuk nilai awal.')}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='logoin'){loadLogo(t.files[0]);t.value='';return}if(t.id==='imin'){imUpload(t.files[0]);t.value='';return}if(t.id==='filepeg'){loadPeg([...t.files]);t.value='';return}if(t.dataset.pegpick!==undefined){S.cf.pegPick=S.cf.pegPick||{};S.cf.pegPick[t.dataset.pegpick]=+t.value;S.cf.autoW=S.cf.autoW||{};S.cf.autoW[t.dataset.pegpick]=1;pegApply(false);S.pegD=true;render();return}if(t.dataset.sgc){const[a,b]=t.dataset.sgc.split('.');S.cf.sg[a][b]=t.checked;certRefresh();return}const k=t.dataset.ak;if(!k||k==='pfq')return;
@@ -3286,6 +3309,15 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='logoin'){load
  else if(k==='pfc'){S.pfc=t.value;S.pfk=null}else if(k==='pfs')S.pfk=t.value;else if(k==='sfl')S.sfl=t.value;render()});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.ak==='pfq'){S.pfq=t.value;const r=$('#pfres');if(r)r.innerHTML=pfRes()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qi')doAsk()});
+/* ---- tab Tanggal sertifikat ---- */
+function tgLive(){const o=$('#tgprev');if(o)o.textContent=tglText(null);certRefresh()}
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.tg;if(k===undefined||t.tagName!=='INPUT'||t.type==='checkbox')return;
+ if(k==='date'){S.cf.tgl=t.value;tgLive()}else if(k==='place'){S.cf.tempat=t.value;tgLive()}
+ else if(k==='cls'){S.cf.tglC=S.cf.tglC||{};if(t.value)S.cf.tglC[t.dataset.c]=t.value;else delete S.cf.tglC[t.dataset.c];tgLive()}});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.tg;if(k===undefined)return;
+ if(k==='mode'){S.cf.tglMode=t.value;if(t.value==='manual'&&!S.cf.tgl)S.cf.tgl=todayISO();render()}
+ else if(k==='fmt'){S.cf.tglFmt=t.value;render()}
+ else if(k==='per'){S.cf.tglPer=t.checked;render()}});
 $('#file2').onchange=e=>{loadPrev([...e.target.files]);e.target.value=''};
 const _rc=recompute;recompute=function(){_rc();S.prev.forEach(c=>rankClass(c,S.tb,S.m))};
 const _rn=render;render=function(){_rn();save();const n=S.classes.length?anomalies().length:0,b=$('#nb');if(b){b.textContent=n;b.hidden=!n}};
