@@ -345,7 +345,7 @@ function rankClass(c,tb,m){
    s.k2=tb&&iMU>=0?(s.n[iMU]||0):0;s.k3=tb&&iBI>=0?(s.n[iBI]||0):0;});
   c.studs.forEach(s=>{s.rank=s.cnt?1+c.studs.filter(o=>o.cnt&&(o.k1>s.k1||(o.k1===s.k1&&(o.k2>s.k2||(o.k2===s.k2&&o.k3>s.k3))))).length:null;});
  }
- function buildWorkbook(classes,N,tb,m){m=m||1;
+ function buildWorkbook(classes,N,tb,m,sg){m=m||1;
  const wb=new ExcelJS.Workbook();wb.creator='Aplikasi Peringkat Kelas';
  const thin={style:'thin'},bd={top:thin,left:thin,bottom:thin,right:thin};
  const fill=a=>({type:'pattern',pattern:'solid',fgColor:{argb:a}});
@@ -387,7 +387,15 @@ function rankClass(c,tb,m){
    row.getCell(cR).numFmt='0.00';row.getCell(cJ).font={bold:true};row.getCell(cP).font={bold:true};
   });
   ws.addConditionalFormatting({ref:`A${r0}:${L(cT)}${rl}`,rules:[{type:'expression',formulae:[`AND($${L(cP)}${r0}<>"",$${L(cP)}${r0}<=${NN})`],style:{fill:{type:'pattern',pattern:'solid',bgColor:{argb:'FFFFE699'}},font:{bold:true}}}]});
-  let q=rl+2;ws.getCell(q,1).value='KETERANGAN MAPEL :';ws.getCell(q,1).font={bold:true};
+  /* kolom tanda tangan: Kepala Sekolah (kiri) & Wali Kelas + titimangsa (kanan) */
+  const g=typeof sg==='function'?(sg(c)||{}):{},dot='(........................................)';
+  let q=rl+2;const sr=q,sgc=(r,c1,c2,v,o)=>{ws.mergeCells(r,c1,r,c2);const x=ws.getCell(r,c1);x.value=v;x.alignment={horizontal:'center',vertical:'middle'};if(o)x.font=o;return x};
+  sgc(sr,2,4,'Mengetahui,');sgc(sr,cJ,cT,g.titi||'....................., ..............................');
+  sgc(sr+1,2,4,'Kepala Sekolah');sgc(sr+1,cJ,cT,'Wali Kelas '+c.name);
+  for(let i=2;i<=5;i++)ws.getRow(sr+i).height=20;
+  sgc(sr+6,2,4,g.kepsek||dot,{bold:true,underline:g.kepsek?'single':false});sgc(sr+6,cJ,cT,g.wali||dot,{bold:true,underline:g.wali?'single':false});
+  sgc(sr+7,2,4,'NIP. '+(g.nip||'.............................'));sgc(sr+7,cJ,cT,'NIP. '+(g.waliNip||'.............................'));
+  q=sr+9;ws.getCell(q,1).value='KETERANGAN MAPEL :';ws.getCell(q,1).font={bold:true};
   c.subs.forEach(s=>{q++;ws.getCell(q,2).value=`${s.label} : ${s.name}`;});
   q+=2;ws.getCell(q,2).value='Catatan: JUMLAH, RATA-RATA, PERINGKAT dan KETERANGAN dihitung otomatis dengan rumus. Ubah nilai siswa atau kotak kuning, hasil menyesuaikan. Kolom KUNCI 1-3 (tersembunyi) dipakai untuk pemisah nilai sama.';
   ws.getCell(q,2).font={italic:true,size:9};
@@ -2843,8 +2851,11 @@ document.addEventListener('click',async e=>{
  else if(k==='export'){
   if(!S.classes.length)return toast('Belum ada data untuk diunduh.',1);
   const b=a,t=b.textContent;b.disabled=true;b.textContent='Membuat file…';
-  try{const cur=b.dataset.scope==='cur'?[curCls()]:S.classes,buf=await buildWorkbook(cur,S.N,S.tb,S.m).xlsx.writeBuffer();
+  try{const cur=b.dataset.scope==='cur'?[curCls()]:S.classes;try{pegApply()}catch(_){}
+   const sgFn=c=>({kepsek:(S.cf.kepsek||'').trim(),nip:(S.cf.nip||'').trim(),wali:((S.cf.wali||{})[c.name]||'').trim(),waliNip:((S.cf.waliNip||{})[c.name]||'').trim(),titi:tglText(c)});
+   const miss=!sgFn(cur[0]).kepsek||cur.some(c=>!sgFn(c).wali),buf=await buildWorkbook(cur,S.N,S.tb,S.m,sgFn).xlsx.writeBuffer();
    const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));l.download='Leger_Peringkat_'+clsLabel(cur)+'.xlsx';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000);
+   if(miss)toast('Excel dibuat. Nama Kepala Sekolah/Wali Kelas belum terisi, isi di Pengaturan Sertifikat atau Data Pegawai agar muncul di leger.',1);
   }catch(x){toast('Gagal membuat Excel: '+x.message,1)}
   b.disabled=false;b.textContent=t;
  }
