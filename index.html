@@ -190,6 +190,16 @@ td.rkc{font-weight:600}.md{width:24px;height:24px;fill:currentColor}.m1{color:#f
 .sg{width:76mm;font:500 10.5pt/1.3 'Nunito Sans','Segoe UI',Arial,sans-serif;color:#16302a}.sg .sp{height:12mm}.sg b{display:block;font:700 11.5pt/1.25 'Nunito Sans','Segoe UI',Arial,sans-serif;overflow-wrap:anywhere}.sg .ln{height:.3mm;background:var(--d);margin:.6mm 6mm}.sg small{font-size:9.5pt;color:#3d4f48}
 .seal{width:34mm;height:38.5mm;margin-bottom:-3mm;flex:none}
 .c-m{font:italic 600 12.5pt/1.35 'Playfair Display',Georgia,serif;color:var(--ac);margin-top:3mm;max-width:205mm}
+/* ===== foto siswa pada sertifikat ===== */
+.cbd{display:contents}.cbd.wp{display:flex;flex-direction:column;align-items:center;width:100%;padding:0 42mm;box-sizing:border-box}
+.cbd.wp .c-n{padding:0 3mm 1.5mm}.cbd.wp .c-m{max-width:158mm;font-size:11.5pt;line-height:1.3}.cbd.wp .rb{width:100%}
+.cph{position:absolute;top:50mm;display:flex;flex-direction:column;align-items:center}.cph.l{left:1mm;width:37mm}.cph.r{right:1mm;top:60mm;width:30mm}
+.pfr{width:36mm;height:48mm;padding:1.1mm;box-sizing:border-box;background:linear-gradient(135deg,#8a6414,#e9c66a 30%,#fff1b8 50%,#c99a2e 75%,#7a5510);border-radius:2.4mm;box-shadow:0 1.2mm 2.6mm -1.2mm rgba(6,40,28,.5)}
+.pfi{width:100%;height:100%;box-sizing:border-box;padding:.7mm;background:#fff;border-radius:1.6mm;box-shadow:inset 0 0 0 .25mm var(--d)}
+.pim{width:100%;height:100%;border-radius:1.1mm;background:#eef3f0 center 22%/cover no-repeat;overflow:hidden}
+.cph.oval .pfr,.cph.oval .pfi,.cph.oval .pim{border-radius:50%}
+.cph.circ .pfr{width:38mm;height:38mm;margin-top:5mm}.cph.circ .pfr,.cph.circ .pfi,.cph.circ .pim{border-radius:50%}.cph.circ .pim{background-position:50% 18%}
+.pcap{margin-top:2.2mm;padding:.9mm 3.2mm;background:var(--d);color:#f6e3a1;font:700 6.8pt/1.2 'Nunito Sans',Arial,sans-serif;letter-spacing:1.2pt;text-transform:uppercase;border-radius:1mm;box-shadow:0 0 0 .3mm #c99a2e;white-space:nowrap}
 .dsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:6px}.ds{display:flex;flex-direction:column;gap:6px;align-items:center;padding:8px;border:2px solid var(--bd);border-radius:12px;background:#fff;font:600 12px 'Nunito Sans','Segoe UI',system-ui,sans-serif;cursor:pointer;color:var(--ink)}.ds i{display:block;width:100%;height:46px;border-radius:6px;border:1px solid #d8d8d8}.ds.on{border-color:#0b7a4b;background:#eaf7f0}
 #pa{display:none}
 @media(max-height:820px){.quote{display:none}}
@@ -2897,8 +2907,8 @@ function bellOpen(){const d=$('#ddn'),o=d.hidden;if(o){d.innerHTML=ntfHTML();S.s
  if(tick.p!==p){tick.p=p;$('#tgs').textContent='Selamat '+p;$('#tsun').dataset.p=p;$('#tsi').setAttribute('href',p==='malam'?'#i-moon':'#i-sun')}
  setTimeout(tick,1000-d.getMilliseconds()+5)})();
 /* ===== Menu Cetak Sertifikat ===== */
-S.cf={upto:'auto',sekolah:'',tahun:'',tempat:'',tgl:'',tglMode:'auto',tglFmt:'d',tglPer:false,tglC:{},kepsek:'',nip:'',wali:{},waliNip:{},npsn:'',alamat:'',cls:'*',off:new Set(),pv:null,design:1,motOn:true,motiv:'',logo:'',logoOp:12,logoSz:110,mar:0.3,sgOn:true,autoK:false,autoW:{},sg:{K:{sz:100,th:0,dx:0,dy:0,bg:true},W:{sz:100,th:0,dx:0,dy:0,bg:true},M:{sz:100,th:0,dx:0,dy:0,bg:true,op:90}}};
-S.im={K:null,M:null,W:{}};S.peg=[];
+S.cf={upto:'auto',sekolah:'',tahun:'',tempat:'',tgl:'',tglMode:'auto',tglFmt:'d',tglPer:false,tglC:{},kepsek:'',nip:'',wali:{},waliNip:{},npsn:'',alamat:'',cls:'*',off:new Set(),pv:null,design:1,photo:false,phShape:'rect',phMiss:'ph',motOn:true,motiv:'',logo:'',logoOp:12,logoSz:110,mar:0.3,sgOn:true,autoK:false,autoW:{},sg:{K:{sz:100,th:0,dx:0,dy:0,bg:true},W:{sz:100,th:0,dx:0,dy:0,bg:true},M:{sz:100,th:0,dx:0,dy:0,bg:true,op:90}}};
+S.im={K:null,M:null,W:{}};S.peg=[];S.ph={};
 let CN=0;
 const ROM=['','I','II','III'],ORD=['','Pertama','Kedua','Ketiga','Keempat','Kelima','Keenam','Ketujuh','Kedelapan','Kesembilan','Kesepuluh'];
 const fmtD=i=>{if(!i)return'';const[y,m,d]=i.split('-');return `${+d} ${MN[+m-1]} ${y}`};
@@ -2937,9 +2947,55 @@ const leaf='M0 0C2.600-2.400 2.800-6.600 0-10.500C-2.800-6.600-2.600-2.400 0 0z'
 function wreath(g){let o='';for(let i=0;i<9;i++){const f=100+i*17,a=f*Math.PI/180,x=(19.5*Math.cos(a)).toFixed(2),y=(19.5*Math.sin(a)).toFixed(2);
  o+=`<path d="${leaf}" transform="translate(${x} ${y}) rotate(${f-180+28})" fill="${g}"/><path d="${leaf}" transform="translate(${x} ${y}) rotate(${f-180-28})" fill="${g}" opacity=".8"/>`}
  return `<g>${o}</g><g transform="scale(-1 1)">${o}</g>`}
+/* ===== Foto siswa pada sertifikat ===== */
+const phKey=s=>String(s.nisn||'').trim()||nk(s.nama);
+function phLoad(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{try{const W=360,H=480,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  const sr=3/4,iw=im.naturalWidth,ih=im.naturalHeight;let sw,sh,sx,sy;
+  if(iw/ih>sr){sh=ih;sw=ih*sr;sx=(iw-sw)/2;sy=0}else{sw=iw;sh=iw/sr;sx=0;sy=(ih-sh)*.25}
+  g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,sw,sh,0,0,W,H);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.86))}catch(e){no(e)}};
+ im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('gagal'))};im.src=u})}
+function phSide(c,s,T,qr,pim){const sh=S.cf.phShape||'rect';
+ const ph=pim?`<div class="pim" style="background-image:url('${pim}')"></div>`:`<div class="pim"><svg viewBox="0 0 24 24" style="width:100%;height:100%;display:block"><path fill="${T.m}" opacity=".32" d="M12 12.4a4.7 4.7 0 1 0 0-9.4 4.7 4.7 0 0 0 0 9.4zM3.4 23c0-5 3.8-8.4 8.6-8.4s8.6 3.4 8.6 8.4z"/></svg></div>`;
+ return `<div class="cph l ${sh}"><div class="pfr"><div class="pfi">${ph}</div></div><div class="pcap">Kelas ${esc(c.name)}</div></div><div class="cph r"><div class="pfr" style="width:28mm;height:28mm"><div class="pfi"><div class="qr" style="width:100%;height:100%;margin:0;border:0">${qr}</div></div></div><div class="pcap">Verifikasi</div></div>`}
+function phPanel(L){const f=S.cf,B='font-size:12.5px;color:var(--mut)',sel=L.filter(x=>!f.off.has(x.k)),have=sel.filter(x=>S.ph[phKey(x.s)]).length;
+ const bt=(on,ac,k,t,sw)=>`<button class="ds${on?' on':''}" data-ac="${ac}" data-k="${k}"><i style="background:${sw}"></i>${t}</button>`;
+ const sw1='linear-gradient(135deg,#e5eee9,#cfdcd5)',sw2='linear-gradient(135deg,#8a6414,#fff1b8 50%,#c99a2e)';
+ let h=`<div class="fg"><div style="grid-column:1/-1"><b style="${B}">Foto pada sertifikat</b><div class="dsg" style="margin-top:6px">${bt(!f.photo,'phmode','0','Tanpa Foto',sw1)}${bt(f.photo,'phmode','1','Dengan Foto',sw2)}</div></div>`;
+ if(!f.photo)return h+`<p class="mut" style="grid-column:1/-1;margin:0">Pilih <b>Dengan Foto</b> untuk menampilkan foto siswa di sisi kiri sertifikat dalam bingkai emas. Kode QR verifikasi otomatis pindah ke sisi kanan agar tata letak seimbang.</p></div>`;
+ h+=`<div style="grid-column:1/-1;border-top:1px solid var(--bd);padding-top:10px"><b style="${B}">Bentuk bingkai foto</b><div class="dsg" style="margin-top:6px">${[['rect','Persegi 3×4'],['oval','Oval'],['circ','Bulat']].map(([k,t])=>bt((f.phShape||'rect')===k,'phshape',k,t,sw2)).join('')}</div></div>
+ <label class="fl" style="grid-column:1/-1">Siswa yang belum punya foto<select class="in" data-phc="miss"><option value="ph"${f.phMiss==='no'?'':' selected'}>Tampilkan bingkai kosong (siluet)</option><option value="no"${f.phMiss==='no'?' selected':''}>Pakai tata letak tanpa foto</option></select></label>
+ <div style="grid-column:1/-1;border-top:1px solid var(--bd);padding-top:10px"><b style="${B}">Unggah foto siswa</b>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btn" data-ac="phpick">Unggah Foto (banyak file)</button>${Object.keys(S.ph).length?'<button class="btn red" data-ac="phclr">Hapus Semua Foto</button>':''}<span class="mut">${have} dari ${sel.length} penerima sudah berfoto</span></div>
+  <input type="file" id="phin" accept="image/*" multiple hidden><input type="file" id="phone" accept="image/*" hidden>
+  <p class="mut" style="margin:8px 0 0">Beri nama file sesuai <b>NISN</b>, <b>NIS</b>, atau <b>nama lengkap</b> siswa (mis. <b>0081234567.jpg</b> atau <b>Aisyah Putri Maharani.jpg</b>) agar otomatis cocok. Foto dipotong rasio 3×4, dikompres, dan tersimpan di browser. Bisa juga unggah satu per satu pada tabel di bawah.</p></div>
+ <div class="tw" style="grid-column:1/-1;max-height:300px"><table><thead><tr><th>Foto</th><th>Kelas</th><th>Nama Siswa</th><th>Aksi</th></tr></thead><tbody>${sel.map(x=>{const k=phKey(x.s),im=S.ph[k];return`<tr><td><div style="width:30px;height:40px;border-radius:5px;border:1px solid var(--bd);background:#eef3f0 ${im?`url('${im}')`:''} center/cover no-repeat"></div></td><td>${esc(x.c.name)}</td><td class="l">${esc(x.s.nama)}</td><td style="white-space:nowrap"><button class="btn" data-ac="phone" data-k="${esc(k)}">${im?'Ganti':'Unggah'}</button>${im?` <button class="btn red" data-ac="phdel" data-k="${esc(k)}">Hapus</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="4" class="emp">Belum ada penerima terpilih.</td></tr>'}</tbody></table></div></div>`;
+ return h}
+async function phBulk(files){files=files.filter(x=>/^image\//.test(x.type)||/\.(jpe?g|png|webp|gif|bmp)$/i.test(x.name));if(!files.length)return toast('Pilih file gambar (JPG/PNG).',1);
+ const all=[];S.classes.forEach(c=>c.studs.forEach(s=>all.push(s)));let ok=0;const miss=[];
+ for(const fl of files){const base=fl.name.replace(/\.[^.]+$/,''),dg=base.replace(/\D/g,''),nb=nz(base);
+  let m=dg.length>=4?all.filter(s=>[s.nisn,s.nis].some(v=>v&&String(v).replace(/\D/g,'')===dg)):[];
+  if(m.length!==1)m=all.filter(s=>nz(s.nama)===nb);
+  if(m.length!==1&&nb.length>=6)m=all.filter(s=>nz(s.nama).includes(nb));
+  if(m.length!==1){miss.push(fl.name);continue}
+  try{S.ph[phKey(m[0])]=await phLoad(fl);ok++}catch(_){miss.push(fl.name)}}
+ S.phD=true;render();
+ if(ok)note(`${ok} foto siswa berhasil dipasang.`);if(miss.length)note('Foto tidak cocok: '+miss.slice(0,4).join(', ')+(miss.length>4?` (+${miss.length-4})`:''));
+ toast(`${ok} foto cocok`+(miss.length?`, ${miss.length} tidak cocok dengan data siswa`:''),!ok)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ac^="ph"]');if(!b)return;const ac=b.dataset.ac,k=b.dataset.k;
+ if(ac==='phmode'){S.cf.photo=k==='1';render()}
+ else if(ac==='phshape'){S.cf.phShape=k;render()}
+ else if(ac==='phpick'){const i=$('#phin');if(i)i.click()}
+ else if(ac==='phone'){const i=$('#phone');if(i){i.dataset.k=k;i.click()}}
+ else if(ac==='phdel'){delete S.ph[k];S.phD=true;render()}
+ else if(ac==='phclr'){if(confirm('Hapus semua foto siswa yang tersimpan?')){S.ph={};S.phD=true;render()}}});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='phin'){const fs=[...t.files];t.value='';await phBulk(fs)}
+ else if(t.id==='phone'){const fl=t.files[0],k=t.dataset.k;t.value='';if(!fl)return;try{S.ph[k]=await phLoad(fl);S.phD=true;render();toast('Foto disimpan.')}catch(_){toast('Gagal membaca foto. Gunakan JPG/PNG.',1)}}
+ else if(t.dataset&&t.dataset.phc==='miss'){S.cf.phMiss=t.value;render()}});
 function certHTML({c,s}){
  const f=S.cf,T=TH[f.design]||TH[1],id='g'+(++CN),r=s.rank,top=r<=3,nm=String(s.nama).trim();
- const fs=nm.length>40?20:nm.length>32?23:nm.length>24?28:34,wl=f.wali[c.name]||'',wn=f.waliNip[c.name]||'';
+ const pk=phKey(s),pim=f.photo?S.ph[pk]:'',wp=!!f.photo&&(!!pim||f.phMiss!=='no'),fs=wp?(nm.length>40?15:nm.length>32?18:nm.length>24?22:nm.length>18?27:30):(nm.length>40?20:nm.length>32?23:nm.length>24?28:34),wl=f.wali[c.name]||'',wn=f.waliNip[c.name]||'';
  const judul=top?`JUARA ${ROM[r]}`:`PERINGKAT ${r}`,sub=`Peringkat ${r<=10?ORD[r]:'ke-'+r} · Kelas ${c.name}`;
  const sr=serial(c,s),qr=qrSVG([sr,nm,c.name,'P'+r,f2(s.avg)].join('|'));
  const tgl=esc(tglText(c)),mg=r===2?id+'s':r===3?id+'b':id;
@@ -2947,17 +3003,18 @@ function certHTML({c,s}){
  const st=(a,b,c2)=>`<stop offset="0" stop-color="${a}"/><stop offset=".35" stop-color="${b}"/><stop offset=".55" stop-color="#fffbe8"/><stop offset=".8" stop-color="${b}"/><stop offset="1" stop-color="${c2}"/>`;
 const GD=`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6414"/><stop offset=".3" stop-color="#e9c66a"/><stop offset=".5" stop-color="#fff1b8"/><stop offset=".75" stop-color="#c99a2e"/><stop offset="1" stop-color="#7a5510"/></linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1">${st('#59646e','#aab4be','#6b7680')}</linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1">${st('#6b3a12','#c8773a','#7a4217')}</linearGradient>`;
  const orb=`<svg width="40" height="40" viewBox="-22 -22 44 44" style="flex:none"><defs>${GD}</defs><path d="${starP(24,20,17.500)}" fill="url(#${id})"/><circle r="14.500" fill="${T.d}" stroke="#fff1b8" stroke-width=".5"/><circle r="12.200" fill="none" stroke="url(#${id})" stroke-width=".4"/><path d="${starP(5,9,3.600)}" fill="url(#${id})"/></svg>`;
+ const side=wp?phSide(c,s,T,qr,pim):'';
  return `<div class="cert" style="--d:${T.d};--m:${T.m};--bg:${T.bg};--ac:${T.ac}"><svg class="cf" viewBox="0 0 297 210"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6414"/><stop offset=".3" stop-color="#e9c66a"/><stop offset=".5" stop-color="#fff1b8"/><stop offset=".75" stop-color="#c99a2e"/><stop offset="1" stop-color="#7a5510"/></linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1">${st('#59646e','#aab4be','#6b7680')}</linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1">${st('#6b3a12','#c8773a','#7a4217')}</linearGradient><pattern id="p${id}" width="8" height="8" patternUnits="userSpaceOnUse"><g fill="none" stroke="${T.pt}" stroke-width=".22"><circle cx="0" cy="0" r="4"/><circle cx="8" cy="0" r="4"/><circle cx="0" cy="8" r="4"/><circle cx="8" cy="8" r="4"/><circle cx="4" cy="4" r="4"/></g></pattern><radialGradient id="v${id}" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="${T.pt}" stop-opacity=".75"/></radialGradient></defs>${frameSVG(T,id)}</svg>${f.logo?`<div class="wmk"><img src="${f.logo}" alt="" style="width:${+f.logoSz||110}mm;height:${+f.logoSz||110}mm;opacity:${((+f.logoOp||12)/100).toFixed(3)}"></div>`:''}
  <div class="cb"><div class="c-sch">${orb}<span>${esc(f.sekolah)||'&nbsp;'}</span></div>${(f.npsn||f.alamat)?`<div class="c-ad">${[f.npsn?'NPSN : '+esc(f.npsn):'',esc(f.alamat)].filter(Boolean).join(' &nbsp;|&nbsp; ')}</div>`:''}
- <div class="c-t">SERTIFIKAT</div><div class="c-t2"><i>◆</i>PENGHARGAAN<i>◆</i></div><div class="c-p" style="margin-top:2.5mm">Dengan bangga diberikan kepada</div>
+ <div class="c-t">SERTIFIKAT</div><div class="c-t2"><i>◆</i>PENGHARGAAN<i>◆</i></div><div class="cbd${wp?' wp':''}"><div class="c-p" style="margin-top:2.5mm">Dengan bangga diberikan kepada</div>
  <div class="c-n" style="font-size:${fs}pt">${esc(nm)}</div>
  <div class="c-i">NISN : ${esc(s.nisn)||'-'} &nbsp;◆&nbsp; NIS : ${esc(s.nis)||'-'}</div>
  <div class="c-p">atas prestasinya yang membanggakan dengan meraih</div>
  <div class="rb"><svg class="rbs" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6414"/><stop offset=".25" stop-color="#fff1b8"/><stop offset=".5" stop-color="#c99a2e"/><stop offset=".75" stop-color="#fff1b8"/><stop offset="1" stop-color="#8a6414"/></linearGradient><linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.m}"/><stop offset="1" stop-color="${T.d}"/></linearGradient></defs><polygon points="0,0 100,0 96.5,50 100,100 0,100 3.5,50" fill="url(#${id}r)"/><polygon points="0.25,7 99.75,7 96.2,50 99.75,93 0.25,93 3.8,50" fill="url(#${id}t)"/></svg><div class="rbt"><b>${judul}</b><span>${sub}</span></div></div>
- <div class="c-p" style="font-size:13pt;margin-top:3.5mm">dengan Nilai Akhir <b>${f2(s.avg)}</b> (${pred(s.avg)[0]}) pada Tahun Pelajaran <b>${esc(f.tahun)}</b></div>
- ${f.motOn?`<div class="c-m">“${esc(motiv(r))}”</div>`:''}
+ <div class="c-p" style="font-size:${wp?12:13}pt;margin-top:3.5mm">dengan Nilai Akhir <b>${f2(s.avg)}</b> (${pred(s.avg)[0]}) pada Tahun Pelajaran <b>${esc(f.tahun)}</b></div>
+ ${f.motOn?`<div class="c-m">“${esc(motiv(r))}”</div>`:''}</div>${side}
  <div class="c-f">${sign('&nbsp;<br>Kepala Sekolah',f.kepsek,f.nip,sgHTML('M')+sgHTML('K'))}
- <div class="mid"><div class="sn"><div class="qr">${qr}</div>Pindai untuk verifikasi</div><svg class="seal" viewBox="-30 -29 60 68"><defs>${GD}</defs><g>${wreath(`url(#${mg})`)}</g><path d="M-9 12L-13 35 -7.500 31.500 -4 36.500 -1 13z" fill="${T.d}"/><path d="M9 12L13 35 7.500 31.500 4 36.500 1 13z" fill="${T.m}"/><path d="${starP(30,16.500,15.200)}" fill="url(#${mg})"/><circle r="13" fill="${T.d}" stroke="#fff1b8" stroke-width=".5"/><circle r="11.200" fill="none" stroke="url(#${mg})" stroke-width=".35"/><text y="-4.500" text-anchor="middle" font-size="2.600" fill="#f6e3a1" letter-spacing=".4" font-family="Nunito Sans,Arial,sans-serif" font-weight="700">${top?'JUARA':'PERINGKAT'}</text><text y="5.500" text-anchor="middle" font-size="${r>9?10:12.500}" fill="url(#${mg})" font-weight="700" font-family="Playfair Display,Georgia,serif">${top?ROM[r]:r}</text></svg><div class="sn"><b>No. Seri</b><span>${sr}</span></div></div>
+ <div class="mid">${wp?'':`<div class="sn"><div class="qr">${qr}</div>Pindai untuk verifikasi</div>`}<svg class="seal" viewBox="-30 -29 60 68"><defs>${GD}</defs><g>${wreath(`url(#${mg})`)}</g><path d="M-9 12L-13 35 -7.500 31.500 -4 36.500 -1 13z" fill="${T.d}"/><path d="M9 12L13 35 7.500 31.500 4 36.500 1 13z" fill="${T.m}"/><path d="${starP(30,16.500,15.200)}" fill="url(#${mg})"/><circle r="13" fill="${T.d}" stroke="#fff1b8" stroke-width=".5"/><circle r="11.200" fill="none" stroke="url(#${mg})" stroke-width=".35"/><text y="-4.500" text-anchor="middle" font-size="2.600" fill="#f6e3a1" letter-spacing=".4" font-family="Nunito Sans,Arial,sans-serif" font-weight="700">${top?'JUARA':'PERINGKAT'}</text><text y="5.500" text-anchor="middle" font-size="${r>9?10:12.500}" fill="url(#${mg})" font-weight="700" font-family="Playfair Display,Georgia,serif">${top?ROM[r]:r}</text></svg><div class="sn"><b>No. Seri</b><span>${sr}</span></div></div>
  ${sign((tgl||'&nbsp;')+'<br>Wali Kelas '+esc(c.name),wl,wn,sgHTML('W',c.name))}</div></div></div>`;
 }
 function certPage(){
@@ -2969,7 +3026,7 @@ function certPage(){
  if(f.cls!=='*'&&!S.classes.some(c=>c.name===f.cls))f.cls='*';
  const fld=(l,k,t='text',ph='')=>`<label class="fl">${l}<input class="in" type="${t}" data-cf="${k}" value="${esc(f[k])}" placeholder="${ph}"></label>`;
  const L=certList(),nSel=L.filter(x=>!f.off.has(x.k)).length,B='font-size:12.5px;color:var(--mut)';
- const TB=[['data','Data'],['pen',`Penerima (${nSel})`],['pej','Pejabat'],['tgl','Tanggal'],['ttd','TTD & Stempel'],['des','Desain']];
+ const TB=[['data','Data'],['pen',`Penerima (${nSel})`],['pej','Pejabat'],['tgl','Tanggal'],['ttd','TTD & Stempel'],['foto','Foto'],['des','Desain']];
  if(!TB.some(t=>t[0]===S.ct))S.ct='data';
  const P={};
  P.data=`<div class="fg"><label class="fl" style="grid-column:1/-1">Nama Sekolah<input class="in" data-cf="sekolah" value="${esc(f.sekolah)}"></label>
@@ -3005,6 +3062,7 @@ function certPage(){
  <label class="chk" style="grid-column:1/-1;margin:0"><input type="checkbox" data-cfc="motOn"${f.motOn?' checked':''}>Tampilkan kata motivasi</label>
  <label class="fl" style="grid-column:1/-1">Kata motivasi (kosongkan untuk teks otomatis sesuai peringkat)<input class="in" data-cf="motiv" value="${esc(f.motiv)}" placeholder="Tulis kata motivasi sendiri (opsional)"></label>
  <label class="fl" style="grid-column:1/-1">Margin cetak/PDF dari tepi kertas (cm) — agar garis tepi tidak terpotong<input class="in" type="number" min="0" max="2" step="0.05" data-cf="mar" value="${esc(f.mar)}"></label></div>`;
+ P.foto=phPanel(L);
  const bs='padding:6px 16px;font-size:14px';
  return `<div class="cgrid"><div class="pn"><div class="ph">${ic('gear')}Pengaturan Sertifikat</div><div class="pad" style="padding-bottom:0"><div class="tabs">${TB.map(t=>`<button class="tab${t[0]===S.ct?' on':''}" data-ac="ctab" data-k="${t[0]}">${t[1]}</button>`).join('')}</div></div><div class="cbody">${P[S.ct]}</div></div>
  <div class="pn cvp"><div class="ph">${ic('trophy','color:#f2b705')}Pratinjau · A4 Lanskap</div><div class="pad" style="padding-bottom:12px"><div id="cpv"></div>
@@ -3050,7 +3108,7 @@ const LSK='apk_v2';
 /* ===== penyimpanan ganda: localStorage + cadangan IndexedDB (kuota jauh lebih besar) ===== */
 const KV=(()=>{let db;const open=()=>db||(db=new Promise((ok,no)=>{try{const r=indexedDB.open('apk_kv',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
  const tx=(m,f)=>open().then(d=>new Promise((ok,no)=>{const t=d.transaction('kv',m),r=f(t.objectStore('kv'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)}));
- return{get:k=>tx('readonly',o=>o.get(k)),set:(k,v)=>tx('readwrite',o=>o.put(v,k)),del:k=>tx('readwrite',o=>o.delete(k))}})();
+ return{get:k=>tx('readonly',o=>o.get(k)),set:(k,v)=>tx('readwrite',o=>o.put(v,k)),del:k=>tx('readwrite',o=>o.delete(k)),clear:()=>tx('readwrite',o=>o.clear())}})();
 let kvDone;const kvBoot=new Promise(r=>kvDone=r),kvLast={},kvWarned={};
 function kvSet(k,v,label){if(kvLast[k]===v)return;kvLast[k]=v;let ls=true;try{localStorage.setItem(k,v)}catch(_){ls=false}
  svBegin();kvBoot.then(()=>KV.set(k,v)).then(()=>{svEnd(k,ls?'ok':'backup');if(!ls&&!kvWarned._i){kvWarned._i=1;toast('Penyimpanan utama browser penuh, data disimpan di penyimpanan cadangan (IndexedDB). Lihat Pengaturan › Penyimpanan Browser.')}})
@@ -3069,7 +3127,8 @@ function loadData(rd){rd=rd||(k=>localStorage.getItem(k));try{const d=JSON.parse
  S.classes.sort(nat);S.prev.sort(nat);S.cls=S.classes.some(c=>c.name===d.cls)?d.cls:S.classes[0]?.name||null}catch(_){}}
 function save(){saveData();try{const f={...S.cf};['off','pv','cls'].forEach(k=>delete f[k]);if(f.tglMode!=='manual')delete f.tgl;kvSet(LSK,JSON.stringify({cf:f,N:S.N,m:S.m,tb:S.tb,kkm:S.kkm}),'pengaturan sertifikat')}catch(_){}
  if(S.imD){S.imD=false;try{kvSet(LSK+'.im',JSON.stringify(S.im),'tanda tangan/stempel')}catch(_){}}
- if(S.pegD){S.pegD=false;try{kvSet(LSK+'.peg',JSON.stringify(S.peg),'data pegawai')}catch(_){}}}
+ if(S.pegD){S.pegD=false;try{kvSet(LSK+'.peg',JSON.stringify(S.peg),'data pegawai')}catch(_){}}
+ if(S.phD){S.phD=false;try{kvSet(LSK+'.ph',JSON.stringify(S.ph),'foto siswa')}catch(_){}}}
 function load(rd){rd=rd||(k=>localStorage.getItem(k));try{const d=JSON.parse(rd(LSK)||'null');if(!d)return;Object.assign(S.cf,d.cf||{});if(d.N)S.N=d.N;if(d.m)S.m=d.m;if(typeof d.tb==='boolean')S.tb=d.tb;if(d.kkm)S.kkm=d.kkm}catch(_){}}
 /* ---- deteksi data janggal ---- */
 function anomalies(){const o=[];S.classes.forEach(c=>{const nm={},ni={};
@@ -3398,6 +3457,7 @@ function pegPage(){
  <div class="pn"><div class="ph">${ic('school')}Kecocokan dengan Data Nilai</div><div class="pad" style="padding-bottom:0"><p class="mut" style="margin:0">Kepala Sekolah: <b>${K?esc(K.nama):'belum ada di data pegawai'}</b></p></div><div class="tw" style="max-height:60vh"><table><thead><tr><th>Kelas</th><th>Wali Kelas</th><th>NIP</th><th>Status</th></tr></thead><tbody>${cm||'<tr><td colspan="4" class="emp">Impor data nilai agar kecocokan kelas tampil.</td></tr>'}</tbody></table></div></div></div>`}
 function loadX(rd){rd=rd||(k=>localStorage.getItem(k));try{const a=JSON.parse(rd(LSK+'.im')||'null');if(a)S.im={K:a.K||null,M:a.M||null,W:a.W||{}}}catch(_){}
  try{const b=JSON.parse(rd(LSK+'.peg')||'null');if(Array.isArray(b))S.peg=b}catch(_){}
+ try{const h=JSON.parse(rd(LSK+'.ph')||'null');if(h&&typeof h==='object'&&!Array.isArray(h))S.ph=h}catch(_){}
  S.cf.sg=S.cf.sg||{};['K','W','M'].forEach(k=>S.cf.sg[k]=Object.assign({sz:100,th:0,dx:0,dy:0,bg:true,op:90},S.cf.sg[k]));S.cf.autoW=S.cf.autoW||{}}
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.sg){const[a,b]=t.dataset.sg.split('.');S.cf.sg[a][b]=+t.value;certRefresh()}
@@ -3444,7 +3504,7 @@ const _cr=certRefresh;certRefresh=function(){_cr();save()};
 load();loadX();loadData();
 if(S.im.K||S.im.M||Object.keys(S.im.W||{}).length)S.imD=true;if(S.peg.length)S.pegD=true;
 /* pulihkan dari cadangan IndexedDB bila ada yang lebih baru / localStorage kosong */
-(async()=>{try{const ov={};for(const k of [LSK,LSK+'.im',LSK+'.peg',LSK+'.cls']){const v=await KV.get(k);if(typeof v==='string'&&v!==localStorage.getItem(k))ov[k]=v}
+(async()=>{try{const ov={};for(const k of [LSK,LSK+'.im',LSK+'.peg',LSK+'.cls',LSK+'.ph']){const v=await KV.get(k);if(typeof v==='string'&&v!==localStorage.getItem(k))ov[k]=v}
  if(!Object.keys(ov).length)return;const g=k=>ov[k];
  if(ov[LSK])load(g);if(ov[LSK+'.im']||ov[LSK+'.peg'])loadX(g);if(ov[LSK+'.cls'])loadData(g);
  Object.keys(ov).forEach(k=>kvLast[k]=ov[k]);if(ov[LSK+'.cls'])S._ds=ov[LSK+'.cls'];render()}catch(_){}finally{kvDone()}})();
@@ -3691,14 +3751,15 @@ window.pjOpen=pjOpen;
 function stPanel(){const rows=[];let tot=0;
  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k)||'',b=(k.length+v.length)*2;tot+=b;rows.push({k,b})}}catch(_){}
  rows.sort((a,b)=>b.b-a.b);
- const lab=k=>k===LSK?['Pengaturan & sertifikat','mine']:k===LSK+'.im'?['Tanda tangan & stempel','mine']:k===LSK+'.peg'?['Data pegawai','mine']:k===LSK+'.cls'?['Data nilai (hasil impor)','mine']:/^apk_/.test(k)?['Versi lama aplikasi ini','old']:['Halaman / aplikasi lain di alamat yang sama','other'];
+ const lab=k=>k===LSK?['Pengaturan & sertifikat','mine']:k===LSK+'.im'?['Tanda tangan & stempel','mine']:k===LSK+'.peg'?['Data pegawai','mine']:k===LSK+'.cls'?['Data nilai (hasil impor)','mine']:k===LSK+'.ph'?['Foto siswa (sertifikat)','mine']:/^apk_/.test(k)?['Versi lama aplikasi ini','old']:['Halaman / aplikasi lain di alamat yang sama','other'];
  const sz=b=>b>=1048576?(b/1048576).toFixed(2)+' MB':Math.max(1,Math.round(b/1024))+' KB',pct=Math.min(100,tot/5242880*100),col=pct>85?'#c0392b':pct>60?'#e2a50a':'#14804a';
  setTimeout(stFill,0);
  return `<div class="pn" style="margin-top:14px"><div class="ph">${ic('school')}Penyimpanan Browser</div><div class="pad">
  <p class="mut" style="margin-top:0">Hasil impor dan pengaturan disimpan di browser. Jika penyimpanan utama (localStorage, ±5 MB) penuh, aplikasi otomatis memakai cadangan <b>IndexedDB</b> yang kuotanya jauh lebih besar. Tabel di bawah menunjukkan apa saja yang memakai ruang.</p>
  <div style="height:12px;border-radius:8px;background:#e5eee9;overflow:hidden"><div style="height:100%;width:${pct.toFixed(1)}%;background:${col}"></div></div>
  <div class="mut" style="margin:6px 0 12px">Terpakai ≈ <b>${sz(tot)}</b> dari ±5 MB (${pct.toFixed(0)}%) · <span id="kvest">memeriksa cadangan…</span></div>
- <div class="tw"><table><thead><tr><th>Nama data</th><th>Asal</th><th>Ukuran</th><th>Aksi</th></tr></thead><tbody>${rows.map(r=>{const[l,t]=lab(r.k);return`<tr><td class="l"><b>${esc(l)}</b><div class="mut" style="font-size:12px">${esc(r.k)}</div></td><td>${t==='mine'?'<span class="chip">Aplikasi ini</span>':t==='old'?'<span class="chip ck">Versi lama</span>':'<span class="chip kr">Pihak lain</span>'}</td><td>${sz(r.b)}</td><td>${t==='mine'?'<span class="mut">—</span>':`<button class="btn red" data-ac="kvdel" data-k="${esc(r.k)}">Hapus</button>`}</td></tr>`}).join('')||'<tr><td colspan="4" class="mut">Penyimpanan kosong.</td></tr>'}</tbody></table></div>
+ <div class="stbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px"><button class="btn red" data-ac="stdel" id="stdel" disabled>Hapus Terpilih (<span id="stn">0</span>)</button><button class="btn red" data-ac="stother"${rows.some(r=>lab(r.k)[1]!=='mine')?'':' disabled'}>Hapus Semua Pihak Lain &amp; Versi Lama (${rows.filter(r=>lab(r.k)[1]!=='mine').length})</button><button class="btn red" data-ac="stclear" style="margin-left:auto">Kosongkan Semua Penyimpanan</button></div>
+ <div class="tw"><table><thead><tr><th style="width:36px"><input type="checkbox" id="stall" title="Pilih semua" style="width:18px;height:18px;accent-color:#0b7a4b"></th><th>Nama data</th><th>Asal</th><th>Ukuran</th><th>Aksi</th></tr></thead><tbody>${rows.map(r=>{const[l,t]=lab(r.k);return`<tr><td><input type="checkbox" class="stck" data-k="${esc(r.k)}" style="width:18px;height:18px;accent-color:#0b7a4b"></td><td class="l"><b>${esc(l)}</b><div class="mut" style="font-size:12px">${esc(r.k)}</div></td><td>${t==='mine'?'<span class="chip">Aplikasi ini</span>':t==='old'?'<span class="chip ck">Versi lama</span>':'<span class="chip kr">Pihak lain</span>'}</td><td>${sz(r.b)}</td><td>${t==='mine'?'<span class="mut">—</span>':`<button class="btn red" data-ac="kvdel" data-k="${esc(r.k)}">Hapus</button>`}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Penyimpanan kosong.</td></tr>'}</tbody></table></div>
  <p class="mut" style="margin-bottom:10px">Baris <b>Pihak lain</b> berasal dari halaman atau aplikasi lain yang dibuka dari alamat yang sama (file lokal di browser berbagi satu penyimpanan). Menghapusnya bisa menghapus data aplikasi tersebut, jadi hapus hanya jika yakin.</p>
  <button class="btn" data-ac="kvresync">Simpan Ulang ke Penyimpanan Utama</button></div></div>`}
 async function stFill(){const o=$('#kvest');if(!o)return;let t='';
@@ -3706,7 +3767,26 @@ async function stFill(){const o=$('#kvest');if(!o)return;let t='';
   const v=await KV.get(LSK+'.cls');t=t||'cadangan IndexedDB tersedia';t+=S.classes.length?(typeof v==='string'?' · data nilai sudah tercadangkan ✓':' · data nilai belum tercadangkan'):''}
  catch(_){t='cadangan IndexedDB tidak tersedia di browser ini'}
  const q=$('#kvest');if(q)q.textContent=t}
-function kvResync(){Object.keys(kvLast).forEach(k=>delete kvLast[k]);Object.keys(kvWarned).forEach(k=>delete kvWarned[k]);S._ds=undefined;S.imD=true;S.pegD=true}
+function kvResync(){Object.keys(kvLast).forEach(k=>delete kvLast[k]);Object.keys(kvWarned).forEach(k=>delete kvWarned[k]);S._ds=undefined;S.imD=true;S.pegD=true;S.phD=true}
+async function stDelKeys(keys,reload){for(const k of keys){delete kvLast[k];try{localStorage.removeItem(k)}catch(_){}try{await KV.del(k)}catch(_){}}
+ if(reload){location.reload();return}kvResync();toast(keys.length+' data dihapus dari penyimpanan.');render()}
+const stIsMine=k=>k===LSK||k.indexOf(LSK+'.')===0;
+function stKeys(){const a=[];try{for(let i=0;i<localStorage.length;i++)a.push(localStorage.key(i))}catch(_){}return a}
+function stCount(){const n=document.querySelectorAll('.stck:checked').length,b=$('#stdel');if($('#stn'))$('#stn').textContent=n;if(b)b.disabled=!n;const all=$('#stall');if(all){const t=document.querySelectorAll('.stck').length;all.checked=!!t&&n===t;all.indeterminate=n>0&&n<t}}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='stall'){document.querySelectorAll('.stck').forEach(c=>c.checked=t.checked);stCount()}else if(t.classList&&t.classList.contains('stck'))stCount()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ac="stdel"],[data-ac="stother"],[data-ac="stclear"]');if(!b)return;const ac=b.dataset.ac;
+ if(ac==='stclear'){if(!confirm('KOSONGKAN SEMUA penyimpanan browser?\n\nSeluruh data aplikasi ini (data nilai, pengaturan, tanda tangan, data pegawai) DAN data semua halaman/aplikasi lain di alamat yang sama akan terhapus, termasuk cadangan IndexedDB.\nTindakan ini tidak bisa dibatalkan.'))return;
+  try{localStorage.clear()}catch(_){}try{await KV.clear()}catch(_){}location.reload();return}
+ let keys;
+ if(ac==='stother')keys=stKeys().filter(k=>!stIsMine(k));else keys=[...document.querySelectorAll('.stck:checked')].map(c=>c.dataset.k);
+ if(!keys.length)return;
+ const mine=keys.some(stIsMine),oth=keys.filter(k=>!stIsMine(k)).length;
+ let m=`Hapus ${keys.length} data dari penyimpanan browser?`;
+ if(oth)m+=`\n\n• ${oth} data milik halaman/aplikasi lain ikut terhapus. Data aplikasi tersebut bisa hilang.`;
+ if(mine)m+='\n• Data aplikasi ini ikut terhapus dan halaman akan dimuat ulang.';
+ m+='\n\nTindakan ini tidak bisa dibatalkan.';
+ if(!confirm(m))return;
+ stDelKeys(keys,mine)});
 const _vs=VIEWS.set;VIEWS.set=()=>_vs()+stPanel();
 /* ---------- event ---------- */
 document.addEventListener('click',e=>{
